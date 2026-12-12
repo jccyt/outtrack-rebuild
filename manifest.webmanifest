@@ -1,0 +1,13 @@
+{
+  "name": "OutTrack",
+  "short_name": "OutTrack",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16382f",
+  "theme_color": "#16382f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

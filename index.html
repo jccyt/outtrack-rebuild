@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16382f">
+<meta name="description" content="OutTrack – Fortschritt statt Schuld. Offline. Privat. Ohne Konto.">
+<title>OutTrack</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Zum Inhalt springen</a>
+
+<!-- Splash -->
+<div id="splash" role="button" tabindex="0" aria-label="OutTrack">
+  <div class="splash-mark">OT</div>
+  <div class="splash-word">OutTrack</div>
+  <div class="splash-sub">welcome to your new life</div>
+</div>
+
+<!-- Onboarding + Terms -->
+<div id="gate" class="gate hidden" role="dialog" aria-modal="true">
+  <div class="gate-card">
+    <div id="gate-ob">
+      <div class="gate-dots" id="gateDots"></div>
+      <div id="gateBody"></div>
+      <div class="gate-actions">
+        <button class="btn ghost" id="gateSkip" type="button" data-i18n="skip">Überspringen</button>
+        <button class="btn primary" id="gateNext" type="button" data-i18n="next">Weiter</button>
+      </div>
+    </div>
+    <div id="gate-terms" class="hidden">
+      <h2 data-i18n="termsTitle">Nutzungsbedingungen</h2>
+      <p class="muted" data-i18n="termsHint">Bitte lies den Volltext. Erst danach kannst du akzeptieren oder ablehnen.</p>
+      <div class="legal-scroll" id="termsText" tabindex="0"></div>
+      <label class="checkline"><input type="checkbox" id="termsRead"> <span data-i18n="termsRead">Ich habe den Volltext gelesen.</span></label>
+      <div class="gate-actions">
+        <button class="btn ghost danger" id="termsDecline" type="button" data-i18n="decline">Ablehnen</button>
+        <button class="btn primary" id="termsAccept" type="button" disabled data-i18n="accept">Akzeptieren</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">OT</span><span>OutTrack</span></div>
+  <div class="topbar-right">
+    <span class="pill" id="storagePill">…</span>
+    <button class="iconbtn" id="langQuick" type="button" aria-label="Sprache">🌐</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HUB -->
+  <section class="view" id="view-hub">
+    <div class="hero">
+      <p class="hero-date" id="hubDate"></p>
+      <h1 id="hubGreeting"></h1>
+      <div class="hero-progress">
+        <div class="ring" id="ring" style="--p:0"><span id="ringPct">0%</span></div>
+        <div>
+          <div class="hero-count" id="hubCount">0 / 0</div>
+          <div class="hero-label" data-i18n="todayDone">heute erledigt</div>
+        </div>
+      </div>
+      <div id="firstHint" class="hero-hint hidden">
+        <span data-i18n="firstHint">Noch kein Check-in heute. Schreib deine erste Quest für heute.</span>
+        <button class="btn small light" id="firstQuestBtn" type="button" data-i18n="firstQuest">Erste Quest schreiben</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><strong id="kpiStreak">0</strong><span data-i18n="streak">Serie (Tage)</span></div>
+      <div class="kpi"><strong id="kpi100">0</strong><span data-i18n="days100">100-%-Tage</span></div>
+      <div class="kpi"><strong id="kpiPoints">0</strong><span data-i18n="pointsToday">Punkte heute</span></div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="week">Diese Woche</h3>
+      <div class="weekrow" id="weekRow"></div>
+      <div class="row between mt">
+        <span class="muted" id="saveWeekState"></span>
+        <button class="btn small" id="saveStreakBtn" type="button" data-i18n="saveStreak">Streak retten</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h3 data-i18n="dailyQuest">Tagesquest</h3><span class="muted" id="questCount">0/120</span></div>
+      <input id="questInput" maxlength="120" type="text" data-i18n-ph="questPh" placeholder="Ein kurzer Satz für heute …">
+      <p class="muted smalltxt" data-i18n="questHint">Gilt nur für den heutigen Tag.</p>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h3 data-i18n="progressHist">Fortschrittsverlauf</h3>
+        <div class="seg" role="group" aria-label="Zeitraum">
+          <button type="button" data-days="7" class="segbtn on">7</button>
+          <button type="button" data-days="30" class="segbtn">30</button>
+        </div>
+      </div>
+      <div class="chart" id="histChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h3 data-i18n="todayHabits">Heutige Habits</h3><span class="muted" id="habitsTodayMeta"></span></div>
+      <div id="hubHabits"></div>
+      <form id="habitForm" class="habit-form">
+        <input id="habitName" maxlength="28" required type="text" data-i18n-ph="habitNamePh" placeholder="Neues Habit (max. 28 Zeichen)">
+        <select id="habitArea" aria-label="Lebensbereich">
+          <option value="geist" data-i18n="geist">Geist</option>
+          <option value="koerper" data-i18n="koerper">Körper</option>
+          <option value="handwerk" data-i18n="handwerk">Handwerk</option>
+        </select>
+        <select id="habitGoalType" aria-label="Zielart">
+          <option value="daily" data-i18n="goalDaily">täglich</option>
+          <option value="weekly" data-i18n="goalWeekly">X-mal pro Woche</option>
+          <option value="count" data-i18n="goalCount">Zielzahl</option>
+        </select>
+        <input id="habitGoalNum" type="number" min="1" max="99" value="3" class="hidden" aria-label="Zahl">
+        <button class="btn primary" type="submit" data-i18n="addHabit">Habit hinzufügen</button>
+      </form>
+      <p class="muted smalltxt" data-i18n="habitHint">Ein Tipp erledigt ein tägliches Habit. 10 Punkte für den Lebensbereich.</p>
+    </div>
+
+    <div class="card quote-card">
+      <blockquote id="dailyQuote"></blockquote>
+      <cite id="dailyQuoteBy"></cite>
+    </div>
+
+    <div class="card focus-entry">
+      <div>
+        <h3 data-i18n="focusCheck">Fokus-Check</h3>
+        <p class="muted" data-i18n="focusCheckHint">60 Sekunden. Eine kleine Aktion. 5 Punkte für Geist.</p>
+      </div>
+      <button class="btn primary" id="openCheckBtn" type="button" data-i18n="startFocus">Fokus starten</button>
+      <button class="btn" id="goTimerBtn" type="button" data-i18n="toTimer">Zum Fokus-Timer</button>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view hidden" id="view-journal">
+    <h2 data-i18n="journal">Journal</h2>
+    <div class="card">
+      <input id="jSearch" type="search" data-i18n-ph="searchPh" placeholder="In allen Einträgen suchen …">
+      <button class="btn mt" id="weeklyReviewBtn" type="button" data-i18n="weeklyTakeover">Wochenrückblick übernehmen</button>
+    </div>
+    <form id="journalForm" class="card">
+      <input id="jTitle" maxlength="60" required type="text" data-i18n-ph="jTitlePh" placeholder="Titel (max. 60 Zeichen)">
+      <textarea id="jText" maxlength="2000" rows="5" required data-i18n-ph="jTextPh" placeholder="Text (max. 2000 Zeichen)"></textarea>
+      <div class="row between"><span class="muted" id="jCount">0/2000</span><button class="btn primary" type="submit" data-i18n="saveEntry">Eintrag speichern</button></div>
+    </form>
+    <div id="journalList"></div>
+  </section>
+
+  <!-- FOKUS -->
+  <section class="view hidden" id="view-fokus">
+    <h2 data-i18n="fokus">Fokus</h2>
+
+    <div class="widgets" aria-label="Widgets">
+      <div class="widget"><strong id="wStreak">0</strong><span data-i18n="streak">Serie (Tage)</span></div>
+      <div class="widget"><strong id="wMinutes">0</strong><span data-i18n="minutesToday">Minuten heute</span></div>
+      <div class="widget"><strong id="w100">0</strong><span data-i18n="days100">100-%-Tage</span></div>
+    </div>
+    <p class="muted smalltxt" data-i18n="widgetHint">Das sind kleine Widgets in der App. Echte Home-Screen-Widgets gibt es nur in der installierten App auf dem Handy.</p>
+
+    <div class="card timer-card">
+      <div class="seg wrap" id="presetSeg">
+        <button type="button" data-min="25">25</button>
+        <button type="button" data-min="45">45</button>
+        <button type="button" data-min="90">90</button>
+      </div>
+      <div class="durrow">
+        <label><span data-i18n="hours">Stunden</span><input id="durH" type="number" min="0" max="3" value="0"></label>
+        <label><span data-i18n="minutes">Minuten</span><input id="durM" type="number" min="0" max="59" value="25"></label>
+        <label><span data-i18n="seconds">Sekunden</span><input id="durS" type="number" min="0" max="59" value="0"></label>
+      </div>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-bar"><i id="timerBarFill"></i></div>
+      <label class="flabel"><span data-i18n="focusQuestion">Was ist dein einzelner Fokus für diesen Block?</span>
+        <input id="focusQ" maxlength="120" type="text" data-i18n-ph="focusQPh" placeholder="Max. 120 Zeichen"></label>
+      <div class="row center">
+        <button class="btn primary" id="timerStart" type="button" data-i18n="start">Start</button>
+        <button class="btn" id="timerPause" type="button" data-i18n="pause">Pause</button>
+        <button class="btn" id="timerReset" type="button" data-i18n="reset">Reset</button>
+        <button class="btn ghost" id="timerFull" type="button" data-i18n="fullscreen">Vollbild</button>
+      </div>
+      <label class="flabel"><span data-i18n="ambient">Umgebungston</span>
+        <select id="ambientSel">
+          <option value="silence" data-i18n="ambSilence">Stille</option>
+          <option value="white" data-i18n="ambWhite">Weißes Rauschen</option>
+          <option value="rain" data-i18n="ambRain">Regen</option>
+          <option value="synth" data-i18n="ambSynth">Synth-Fläche</option>
+        </select></label>
+      <p class="muted smalltxt" data-i18n="timerHint">Der Timer rechnet mit der Endzeit und bleibt im Hintergrund korrekt.</p>
+    </div>
+
+    <div class="card">
+      <h3><span data-i18n="focusCheck">Fokus-Check</span> · 60s</h3>
+      <p class="muted" data-i18n="focusCheckHint2">Drei Mikro-Aktionen. Eine bringt 5 Punkte für Geist.</p>
+      <button class="btn primary" id="openCheckBtn2" type="button" data-i18n="startFocus">Fokus starten</button>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="focusLog">Fokus-Log</h3>
+      <div id="focusLogList"></div>
+    </div>
+  </section>
+
+  <!-- FOOD -->
+  <section class="view hidden" id="view-food">
+    <div class="row between"><h2>Food</h2><button class="btn small" id="randomRecipeBtn" type="button" data-i18n="randomTip">Zufallstipp</button></div>
+    <p class="muted" data-i18n="foodHint">136 Rezeptideen in drei Kategorien. Allgemeine Ideen, keine Ernährungsberatung.</p>
+    <input id="foodSearch" type="search" data-i18n-ph="foodSearchPh" placeholder="Name, Zutat, Beschreibung, Schritt …">
+    <div class="seg wrap mt" id="foodSeg">
+      <button type="button" data-cat="all" class="on" data-i18n="all">Alle</button>
+      <button type="button" data-cat="protein">Protein</button>
+      <button type="button" data-cat="energie" data-i18n="energie">Energie</button>
+      <button type="button" data-cat="light" data-i18n="light">Light</button>
+    </div>
+    <p class="muted" id="foodCount"></p>
+    <div id="foodList"></div>
+    <div class="card" id="foodTotalsCard">
+      <h3 data-i18n="foodTotals">Gesamtliste</h3>
+      <div id="foodTotals"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view hidden" id="view-stats">
+    <h2 data-i18n="stats">Stats</h2>
+    <div class="card dots" id="statsGridWrap">
+      <h3 data-i18n="last35">Letzte 35 Tage</h3>
+      <div class="grid35" id="grid35"></div>
+      <div class="legend"><span data-l="0"></span><span data-l="1"></span><span data-l="2"></span><span data-l="3"></span><span data-l="4"></span><em data-i18n="legendHint">Mehr erledigte Aufgaben = höhere Stufe</em></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><strong id="sStreak">0</strong><span data-i18n="streak">Serie (Tage)</span></div>
+      <div class="kpi"><strong id="sCheckins7">0</strong><span data-i18n="checkins7">Check-ins (7 Tage)</span></div>
+      <div class="kpi"><strong id="sPoints7">0</strong><span data-i18n="points7">Punkte (7 Tage)</span></div>
+    </div>
+
+    <div class="card" id="levelCard" title="">
+      <div class="row between"><h3 data-i18n="levelJourney">Level-Reise</h3><span class="muted" id="levelTotal"></span></div>
+      <div class="journey" id="journey" tabindex="0" role="button" aria-label="Level">
+        <i id="journeyFill"></i>
+        <b id="journeyDot" aria-hidden="true"></b>
+      </div>
+      <p class="muted smalltxt" id="journeyText"></p>
+      <p class="muted smalltxt" data-i18n="journeyHint">Ein Punkt auf der Reise entspricht dem 30-Tage-Durchschnitt. Lange drücken für eine Überraschung.</p>
+      <div id="areaLevels"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h3 data-i18n="weeklyReview">Wochenrückblick</h3><button class="btn small" id="takeReviewBtn" type="button" data-i18n="takeAsJournal">Als Journal übernehmen</button></div>
+      <div id="weeklyReview"></div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="focusLog">Fokus-Log</h3>
+      <div id="statsFocusLog"></div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="data">Daten</h3>
+      <div class="row wrap">
+        <button class="btn" id="exportBtn" type="button" data-i18n="export">Alle Daten als JSON exportieren</button>
+        <button class="btn danger-ghost" id="deleteAllBtn" type="button" data-i18n="deleteAll">Alle Daten löschen</button>
+        <button class="btn danger-ghost" id="resetAppBtn" type="button" data-i18n="resetApp">App zurücksetzen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EINSTELLUNGEN -->
+  <section class="view hidden" id="view-settings">
+    <h2 data-i18n="settings">Einstellungen</h2>
+    <div class="card">
+      <h3 data-i18n="language">Sprache</h3>
+      <div class="seg wrap" id="langSeg">
+        <button type="button" data-lang="de">Deutsch</button>
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="ru">Русский</button>
+        <button type="button" data-lang="es">Español</button>
+        <button type="button" data-lang="fr">Français</button>
+      </div>
+      <p class="muted smalltxt" data-i18n="langHint">Wechselt sofort, ohne Neustart.</p>
+    </div>
+    <div class="card">
+      <h3 data-i18n="storage">Speicher</h3>
+      <p id="storageState"></p>
+      <p class="muted smalltxt" data-i18n="storageHint">Alle Daten bleiben lokal auf diesem Gerät. Kein Konto, keine Anmeldung.</p>
+    </div>
+    <div class="card">
+      <h3>Info</h3>
+      <ul class="info-list">
+        <li>OutTrack v3.25</li>
+        <li><span data-i18n="offline">Offline</span></li>
+        <li>0 <span data-i18n="trackers">Tracker</span> · 0 Cookies</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 data-i18n="legal">Rechtliches</h3>
+      <div class="legal-links" id="legalLinks"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Hauptnavigation">
+  <button type="button" data-view="hub" class="tab on"><span>⌂</span><em data-i18n="hub">Hub</em></button>
+  <button type="button" data-view="journal" class="tab"><span>✎</span><em data-i18n="journal">Journal</em></button>
+  <button type="button" data-view="fokus" class="tab"><span>◎</span><em data-i18n="fokus">Fokus</em></button>
+  <button type="button" data-view="food" class="tab"><span>❋</span><em>Food</em></button>
+  <button type="button" data-view="stats" class="tab"><span>▦</span><em data-i18n="stats">Stats</em></button>
+  <button type="button" data-view="settings" class="tab"><span>⚙</span><em data-i18n="settings">Einstellungen</em></button>
+</nav>
+
+<!-- Fokus-Check Modal -->
+<div id="checkModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="row between"><h3 data-i18n="focusCheck">Fokus-Check</h3><span class="badge" id="checkTimer">60</span></div>
+    <p class="muted" data-i18n="checkPick">Wähle eine Mikro-Aktion:</p>
+    <div class="check-actions" id="checkActions"></div>
+    <div class="check-bar"><i id="checkBarFill"></i></div>
+    <button class="btn ghost mt" id="closeCheckBtn" type="button" data-i18n="close">Schließen</button>
+  </div>
+</div>
+
+<!-- Legal Modal -->
+<div id="legalModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="row between"><h3 id="legalTitle"></h3><button class="iconbtn" id="closeLegalBtn" type="button">✕</button></div>
+    <div class="legal-scroll tall" id="legalBody" tabindex="0"></div>
+  </div>
+</div>
+
+<!-- Verse Modal -->
+<div id="verseModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card verse">
+    <p class="verse-ref">Philipper 4,13</p>
+    <blockquote id="verseText"></blockquote>
+    <button class="btn primary mt" id="closeVerseBtn" type="button">✕</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="i18n.js"></script>
+<script src="recipes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
